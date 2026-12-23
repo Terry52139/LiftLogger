@@ -68,27 +68,25 @@ Additional features:
 
 * Auto-reset at lowest/highest floors
 * Arrival time estimation
-* User feedback loop to improve predictions
+* Closed-loop correction of the speed estimate after every arrival
 
 ---
 
-## 🤖 Adaptive Algorithm (Feedback-Based Learning)
+## 🔁 Closed-Loop Correction
 
-The system updates its speed estimation dynamically based on user feedback.
+The predictor corrects its own speed estimate. No user input is needed beyond the target floor.
 
-Users indicate whether the lift arrived:
+1. The user enters their floor.
+2. The system predicts how long each lift will take to reach it: `floors to travel × 15.6 ft ÷ estimated speed`.
+3. When the lift reaches that floor, the actual time is compared with the prediction: `error = actual − predicted`.
+4. The sign of the error gives the direction of the correction:
+   * **Negative** (the lift was faster than predicted): raise the speed estimate
+   * **Positive** (the lift was slower than predicted): lower the speed estimate
+   * **Within 1 second**: on time, no change
+5. Each time the error changes sign, the size of the correction is halved, so the estimate settles.
 
-* On time
-* Before time
-* After time
-
-(Has since been updated to automatically update time, no longer needs user inputs)
-
-The system adjusts:
-
-* `speed`
-* `standard deviation`
-* Reduces variance if predictions stabilize
+The first estimate is the average speed in the dataset (6.08 ft/s). Each lift keeps its own estimate.
+In the prototype, every simulated lift has its own real speed, which the predictor is never told. The page shows the predicted time, actual time and error for recent arrivals.
 
 ## 📊 Data Preprocessing & Analysis
 
