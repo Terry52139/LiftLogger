@@ -1,225 +1,186 @@
-// Calculate load and change values based on random generation
-var Capacity = 18;    // Max capacity of lift
-var fullTrigger = Capacity - Math.floor((0.25) * Capacity);
-var Load = [];
-for (var i = 0; i < 4; i++) {
-    Load[i] = Generator(Capacity);
+// LiftLogger tracking page.
+//
+// Closed loop: every time a lift reaches the user's floor, its actual travel time is compared
+// with the time that was predicted. The sign of the difference says which way to correct:
+//   negative error: the lift was faster than predicted, so raise its speed estimate
+//   positive error: the lift was slower than predicted, so lower its speed estimate
+// Nobody has to press anything.
+
+// Starting values from the Manhattan elevator dataset
+const START_SPEED = 6.08;      // average speed, feet per second
+const SPEED_SPREAD = 4.988;    // standard deviation of the speeds
+const FLOOR_HEIGHT = 15.6;     // average feet per floor
+
+const FIRST_STEP = SPEED_SPREAD / 4; // size of the first correction
+const TOLERANCE = 1;           // seconds of error that still count as on time
+const MIN_SPEED = 1;           // keeps the estimate above zero
+
+const MAX_FLOOR = 11;
+const CAPACITY = 18;
+const NEARLY_FULL = CAPACITY - Math.floor(0.25 * CAPACITY);
+const TICK = 0.1;              // seconds of simulated time per step
+
+let userFloor = 5;
+let timesFaster = 1;
+
+function randomInt(min, max) {
+    return min + Math.floor(Math.random() * (max - min + 1));
 }
 
-// Floor Generation
-var max_floors = 11;
-var Start = [];
-for (var i = 0; i < 4; i++) {
-    Start[i] = Generator(max_floors + 1) - 1;
-    $('.division2' + i).html(Start[i]);
-}
+// ---------- Prediction and correction ----------
 
-// Direction Generation
-var Direction = [];
-for (var i = 0; i < 4; i++) {
-    Direction[i] = Generator(2);
-    if (Direction[i] === 1) {
-        Direction[i] = -1;
-    } else if (Direction[i] === 2) {
-        Direction[i] = 1;
+// Floors the lift still has to pass before it next reaches the target,
+// including the trip to the top or bottom if it is heading the other way.
+function floorsUntil(floor, direction, target) {
+    if (direction === 1) {
+        return target > floor ? target - floor : (MAX_FLOOR - floor) + (MAX_FLOOR - target);
     }
-
-    if (Start[i] === max_floors) {
-        $('.division1' + i).html('<i class="fas fa-arrow-down fa-3x"></i>');
-    } else if (Start[i] === 0) {
-        $('.division1' + i).html('<i class="fas fa-arrow-up fa-3x"></i>');
-    } else if (Direction[i] === 1) {
-        $('.division1' + i).html('<i class="fas fa-arrow-up fa-3x"></i>');
-    } else if (Direction[i] === -1) {
-        $('.division1' + i).html('<i class="fas fa-arrow-down fa-3x"></i>');
-    }
+    return target < floor ? floor - target : floor + target;
 }
 
-// Prompt user for floor
-var userFloor = prompt("Enter Floor");
-var timeLeft = []; // Initialize timeLeft array
-
-// Initialize timeLeft for each panel
-for (var i = 0; i < 4; i++) {
-    timeLeft[i] = 0;
+function predictSeconds(floors, speed) {
+    return floors * FLOOR_HEIGHT / speed;
 }
 
-// Update the page
-update();
-updateinter();
-setInterval(updateinter, 1000);
-setInterval(update, 3000);
+// The feedback step. Returns the error in seconds: actual time minus predicted time.
+function correct(lift, predicted, actual) {
+    const error = actual - predicted;
+    if (Math.abs(error) <= TOLERANCE) return error;
 
+    const change = error < 0 ? 1 : -1;
+    // The estimate has just passed the right value, so make smaller corrections from here.
+    if (lift.lastChange && change !== lift.lastChange) lift.step /= 2;
+    lift.speed = Math.max(MIN_SPEED, lift.speed + change * lift.step);
+    lift.lastChange = change;
+    return error;
+}
 
+// ---------- Simulated lifts (there is no hardware connected) ----------
 
-
-//ML Function
-var ML = []; 
-
-$('#butt').click(() => {
-    $(".Time-popup").addClass("open-popup");
-    $(".list-group-item").css({"pointer-events":"none"});
-    $(".Time-button-less, .Time-button-more").one("click", function(){
-        $(".Time-popup").removeClass("open-popup");
-        $(".list-group-item").css({"pointer-events":""});
-        const value = $(this).hasClass("Time-button-less") ? 'L' : 'M';
-        MLUpdate(value);
-        // Unbind click event handlers for both buttons
-        $(".Time-button-less, .Time-button-more").off("click");
-    });
+const lifts = [0, 1, 2, 3].map(() => {
+    const floor = randomInt(0, MAX_FLOOR);
+    return {
+        floor,
+        direction: floor === MAX_FLOOR ? -1 : floor === 0 ? 1 : Math.random() < 0.5 ? 1 : -1,
+        load: randomInt(0, CAPACITY),
+        // How long this lift really takes per floor. The predictor never reads this.
+        realSecondsPerFloor: 2 + 2 * Math.random(),
+        sinceLastFloor: 0,
+        // What the predictor knows
+        speed: START_SPEED,
+        step: FIRST_STEP,
+        lastChange: 0,
+        predicted: 0,
+        elapsed: 0,
+        trips: []
+    };
 });
 
-var speed=6.08;stddev=4.988;
-var flag=0;
+function startTrip(lift) {
+    lift.predicted = predictSeconds(floorsUntil(lift.floor, lift.direction, userFloor), lift.speed);
+    lift.elapsed = 0;
+}
 
-function MLUpdate(value)
-{
-    ML.push(value);
-    if(value=='M')
-    {
-        speed+=stddev;
-    }
-    else if(value=='L')
-    {
-        speed-=stddev;
-    }
-    if(ML.length==10)
-    {
-        for(var i=1;i<10;i++)
-        {
-            if(ML[i-1]==ML[i])
-            {
-                flag=1;
-            }
-        }
+function finishTrip(lift) {
+    const before = lift.speed;
+    const error = correct(lift, lift.predicted, lift.elapsed);
+    lift.trips.unshift({ predicted: lift.predicted, actual: lift.elapsed, error, before, after: lift.speed });
+    lift.trips.length = Math.min(lift.trips.length, 5);
+}
 
-        if(flag==0)
-        {
-            stddev=stddev/2;
-            console.log(stddev);
-            ML=[];
-        }
-        else
-        {
-            flag=0;
-            console.log(stddev);
-            ML=[];
-        }
+function moveOneFloor(lift) {
+    lift.floor += lift.direction;
+    if (lift.floor === MAX_FLOOR) lift.direction = -1;
+    if (lift.floor === 0) lift.direction = 1;
+
+    if (lift.floor === MAX_FLOOR || lift.floor === 0) {
+        lift.load = randomInt(0, CAPACITY);
+    } else if (Math.random() < 0.3) {
+        // Some people get off, some get on
+        lift.load -= randomInt(0, lift.load);
+        lift.load += randomInt(0, CAPACITY - lift.load);
     }
 }
 
+function tick(lift) {
+    lift.elapsed += TICK;
+    lift.sinceLastFloor += TICK;
+    if (lift.sinceLastFloor < lift.realSecondsPerFloor) return;
 
-
-
-
-
-// Function to calculate time left based on elevator's position and direction
-function TimeLeft(i) {
-    if (userFloor >= Start[i]) {
-        if (Direction[i] === 1) {
-            timeLeft[i] = Math.abs(userFloor - Start[i]) * 3;
-        } else if (Direction[i] === -1) {
-            timeLeft[i] = (Math.abs(0 - Start[i])) * 3 + (Math.abs(0 - userFloor)) * 3;
-        }
-    } else if (userFloor <= Start[i]) {
-        if (Direction[i] === 1) {
-            timeLeft[i] = (Math.abs(max_floors - Start[i])) * 3 + (Math.abs(max_floors - userFloor)) * 3;
-        } else if (Direction[i] === -1 && userFloor === Start[i]) {
-            timeLeft[i] = (Math.abs(0 - Start[i])) * 3 + (Math.abs(0 - userFloor)) * 3;
-        } else {
-            timeLeft[i] = Math.abs(userFloor - Start[i]) * 3;
-        }
+    lift.sinceLastFloor -= lift.realSecondsPerFloor;
+    moveOneFloor(lift);
+    if (lift.floor === userFloor) {
+        finishTrip(lift);
+        startTrip(lift);
     }
 }
 
-// Function to continuously update timeLeft
-function updateinter() {
-    for (var i = 0; i < 4; i++) {
-        updateEnd(i);
-    }
+// ---------- Page ----------
+
+function describe(trip) {
+    const seconds = Math.abs(trip.error).toFixed(1);
+    if (trip.before === trip.after) return 'Last arrival was on time, so the estimate stays at ' + trip.after.toFixed(1) + ' ft/s.';
+    return trip.error < 0
+        ? 'Last arrival was ' + seconds + ' s early. Speed estimate raised to ' + trip.after.toFixed(1) + ' ft/s.'
+        : 'Last arrival was ' + seconds + ' s late. Speed estimate lowered to ' + trip.after.toFixed(1) + ' ft/s.';
 }
 
-function updateEnd(i) {
-    if (userFloor === Start[i]) {
-        TimeLeft(i);
-    }
-    $('.division3' + i).html(timeLeft[i]);
-    timeLeft[i]--;
-    if (timeLeft[i] < 0) {
-        TimeLeft(i); // Recalculate timeLeft if it goes negative
-    }
+function showTrips(lift, i) {
+    $('.status' + i).text(lift.trips.length ? describe(lift.trips[0]) : 'Waiting for the first arrival at floor ' + userFloor + '.');
+    $('.trips' + i).toggle(lift.trips.length > 0).find('tbody').html(lift.trips.map(trip => {
+        const state = trip.before === trip.after ? 'on-time' : trip.error < 0 ? 'early' : 'late';
+        return '<tr><td>' + trip.predicted.toFixed(1) + ' s</td><td>' + trip.actual.toFixed(1) + ' s</td><td class="' + state + '">' +
+            (trip.error < 0 ? '\u2212' : '+') + Math.abs(trip.error).toFixed(1) + ' s</td></tr>';
+    }).join(''));
 }
 
-// Function to update elevator status
-function update() {
-    for (var i = 0; i < 4; i++) {
-        randomStop(i); // Check if elevator should stop
-        loadDisplay(Load[i], i + 1);
-        floorUpdate(i);
-    }
+function showLoad(load, i) {
+    const people = [load > 0, load >= NEARLY_FULL, load === CAPACITY];
+    const colour = load === CAPACITY ? 'lift-Overweight' : load >= NEARLY_FULL ? 'lift-Full' : 'lift-Empty';
+    ['A', 'B', 'C'].forEach((letter, n) => {
+        $('.person-' + letter + (i + 1)).removeClass('lift-Empty lift-Full lift-Overweight').addClass(people[n] ? colour : '');
+    });
+    $('.load' + i).text(load === CAPACITY ? 'Full' : load >= NEARLY_FULL ? 'Nearly full' : 'Has space');
 }
 
-// Function to randomly stop elevator
-function randomStop(i) {
-    // Check if elevator should stop with 30% probability
-    var randomStop = Generator(100);
-    if (randomStop <= 30) {
-        // Determine number of people getting off and on
-        var off = Generator(Load[i]);
-        var on = Generator(Capacity - Load[i]);
-
-        // Update load
-        Load[i] -= off;
-        Load[i] += on;
-    }
+function showLift(lift, i) {
+    const left = lift.predicted - lift.elapsed;
+    $('.arrow' + i).toggleClass('down', lift.direction === -1).attr('aria-label', lift.direction === 1 ? 'Going up' : 'Going down');
+    $('.division2' + i).text(lift.floor);
+    $('.division3' + i).text(Math.max(0, Math.ceil(left)) + ' s');
+    $('.overdue' + i).text(left < -TOLERANCE ? Math.round(-left) + ' s behind' : '');
+    showLoad(lift.load, i);
 }
 
-// Function to display load icons based on load
-function loadDisplay(Load, i) {
-    // Display load icons based on load
-    if (Load < fullTrigger) {
-        $('.person-A' + i).addClass('lift-Empty').removeClass('lift-Full lift-Overweight');
-        $('.person-B' + i).removeClass('lift-Full lift-Overweight');
-        $('.person-C' + i).removeClass('lift-Overweight');
-    } else if (fullTrigger <= Load && Load < Capacity) {
-        $('.person-A' + i).addClass('lift-Full').removeClass('lift-Empty lift-Overweight');
-        $('.person-B' + i).addClass('lift-Full').removeClass('lift-Overweight');
-        $('.person-C' + i).removeClass('lift-Overweight');
-    } else if (Load === Capacity) {
-        $('.person-A' + i).addClass('lift-Overweight').removeClass('lift-Empty lift-Full');
-        $('.person-B' + i).addClass('lift-Overweight').removeClass('lift-Full');
-        $('.person-C' + i).addClass('lift-Overweight');
-    }
+let shownTrips = [];
+function showAll() {
+    lifts.forEach((lift, i) => {
+        showLift(lift, i);
+        if (shownTrips[i] !== lift.trips[0]) { shownTrips[i] = lift.trips[0]; showTrips(lift, i); }
+    });
 }
 
-// Function to update elevator's current floor and direction
-function floorUpdate(i) {
-    var currentFloor = Start[i]; // Get the current floor number
-
-    // Update the floor number based on the direction
-    currentFloor += Direction[i];
-
-    // Ensure the floor number stays within valid range
-    currentFloor = Math.max(0, Math.min(max_floors, currentFloor));
-
-    Start[i] = currentFloor; // Update the Start array with the new floor number
-
-    if (currentFloor === max_floors) {
-        Direction[i] = -1; // If at top floor, set direction downward
-        $('.division1' + i).html('<i class="fas fa-arrow-down fa-3x"></i>');
-        Load[i] = Generator(Capacity);
-        loadDisplay(Load[i], i + 1);
-    } else if (currentFloor === 0) {
-        Direction[i] = 1; // If at bottom floor, set direction upward
-        $('.division1' + i).html('<i class="fas fa-arrow-up fa-3x"></i>');
-        Load[i] = Generator(Capacity);
-        loadDisplay(Load[i], i + 1);
-    }
-
-    $('.division2' + i).html(currentFloor); // Update the HTML content with the new floor number
+function setFloor(floor) {
+    userFloor = floor;
+    // A trip that was timed for another floor says nothing about the new one, so start again.
+    // What each lift has learned about its speed is kept.
+    lifts.forEach((lift, i) => { startTrip(lift); showTrips(lift, i); });
+    showAll();
 }
 
-// Random number generator
-function Generator(Max_Val) {
-    return Math.floor(Math.random() * Max_Val) + 1;
-}
+$('#floor-form').on('submit', event => event.preventDefault());
+$('#floor-input').on('change', function () {
+    const floor = Math.min(MAX_FLOOR, Math.max(0, Math.round(Number(this.value) || 0)));
+    this.value = floor;
+    if (floor !== userFloor) setFloor(floor);
+});
+$('#faster').on('click', function () {
+    timesFaster = timesFaster === 1 ? 10 : 1;
+    $(this).attr('aria-pressed', timesFaster === 10).text(timesFaster === 10 ? 'Back to normal speed' : 'Run 10 times faster');
+});
+
+setFloor(userFloor);
+setInterval(() => {
+    for (let n = 0; n < timesFaster; n++) lifts.forEach(tick);
+    showAll();
+}, TICK * 1000);

@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
     <head>
         <meta charset="utf-8">
-        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
         
         <title>LiftLogger</title>
 
@@ -11,15 +11,15 @@
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&family=Sedan:ital@0;1&display=swap" rel="stylesheet">
 
-        <!-- CSS -->
-        <link rel="stylesheet" href="DropDown.css">
-
         <!-- Favicon -->
         <link rel="icon" href="favicon.ico">
 
         <!-- Bootstrap -->
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-0evHe/X+R7YkIZDRvuzKMRqM+OrBnVFBL6DOitfPri4tjfHxaWutUpFmBp4vmVor" crossorigin="anonymous">
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/js/bootstrap.bundle.min.js" integrity="sha384-pprn3073KE6tl6bjs2QrFaJGz5/SUsLqktiwsUTF55Jfv3qYSDhgCecCxMW52nD2" crossorigin="anonymous"></script>
+
+        <!-- CSS -->
+        <link rel="stylesheet" href="DropDown.css">
 
         <!-- Font Awesome -->
         <script src="https://kit.fontawesome.com/2582a48ab6.js" crossorigin="anonymous"></script>
@@ -31,7 +31,6 @@
     <body>
 
       <!-- Navbar -->
-        <body>
             <section class="website website-preload">
                 <nav class="navbar navbar-expand-lg bg-body-tertiary">
                   <div class="container-fluid">
@@ -44,7 +43,6 @@
                         <li class="nav-item">
                           <a class="nav-link active" aria-current="page" href="../Admin/Admin.html" style="color:white;"><span class="link-test">Login</span></a>
                         </li>
-                        </li>
                       </ul>
                     </div>
                   </div>
@@ -53,175 +51,150 @@
             <!-- Dropdown -->
             <h1 class="display-4" id="test">N Block</h1>
             <br>
-            <ul class="list-group">
-                <a class="list-group-item list-group-item-info list-group-item-action" data-bs-toggle="collapse" href="#collapseExample" role="button" aria-expanded="false" aria-controls="collapseExample">Front A</a>
-                <div class="collapse" id="collapseExample">
-                    <div class="card card-body" id="q">
-                        <div class="row">
-                          <div class="col col-3 division">
-                            <h4>Direction</h4>
-                            <p class="division10">
-                            </p>
-                        </div>
-                        
-                          <div class="col col-3 division">
-                            <h4>Floor</h4>
-                            <p class="division20">
-                              <br>
-                              <br>
-                              </p>
-                          </div>
-                          <div class="col col-3 division">
-                            <h4>Load</h4>
-                            <p style="text-align: center; margin-top:1.5rem;"><i class="fa-solid fa-person fa-3x person-A1"></i><i class="fa-solid fa-person fa-3x person-B1"></i><i class="fa-solid fa-person fa-3x person-C1"></i>
-                              <br>
-                              <br>
-                              </p>
-                          </div>
-                          <div class="col col-3">
-                            <h4>Time</h4>
-                            <p style="text-align: center;" class="division30">
-                              <br>
-                              <br>
-                            </p>
-                          </div>
-                        </div>
+            <form id="floor-form">
+              <label for="floor-input">Your floor</label>
+              <input id="floor-input" type="number" min="0" max="11" value="5" inputmode="numeric">
+              <span>0 to 11</span>
+            </form>
+            <div class="list-group">
+                <a class="list-group-item list-group-item-info list-group-item-action" data-bs-toggle="collapse" href="#lift0" role="button" aria-expanded="true" aria-controls="lift0">Front A</a>
+                <div class="collapse show" id="lift0">
+                  <div class="card card-body panel">
+                    <div class="row">
+                      <div class="col-6 col-md-3 division">
+                        <h4>Direction</h4>
+                        <svg class="arrow arrow0" viewBox="0 0 24 24" role="img"><path d="M12 21V4M5 11l7-7 7 7"/></svg>
+                      </div>
+                      <div class="col-6 col-md-3 division">
+                        <h4>Floor</h4>
+                        <p class="number division20"></p>
+                      </div>
+                      <div class="col-6 col-md-3 division">
+                        <h4>Load</h4>
+                        <p class="people"><i class="fa-solid fa-person fa-2x person-A1"></i><i class="fa-solid fa-person fa-2x person-B1"></i><i class="fa-solid fa-person fa-2x person-C1"></i></p>
+                        <p class="small-note load0"></p>
+                      </div>
+                      <div class="col-6 col-md-3 division">
+                        <h4>Arrives in</h4>
+                        <p class="number division30"></p>
+                        <p class="small-note late overdue0"></p>
+                      </div>
+                    </div>
+                    <div class="learning">
+                      <p class="status0"></p>
+                      <table class="trips0">
+                        <thead><tr><th scope="col">Predicted</th><th scope="col">Actual</th><th scope="col">Error</th></tr></thead>
+                        <tbody></tbody>
+                      </table>
                     </div>
                   </div>
-    
-                <a class="list-group-item list-group-item-info list-group-item-action" data-bs-toggle="collapse" href="#collapseExample1" role="button" aria-expanded="false" aria-controls="collapseExample1">Front B</a>
-                
-                <div class="collapse" id="collapseExample1">
-                    <div class="card card-body" id="q1">
-                      <div class="row">
-                        <div class="col col-3 division">
-                          <h4>Direction</h4>
-                          <p class="division11">
-                              <br>
-                              <br>
-                          </p>
-                      </div>
-                      
-                        <div class="col col-3 division">
-                          <h4>Floor</h4>
-                          <p class="division21">
-                            <br>
-                            <br>
-                            </p>
-                        </div>
-                        <div class="col col-3 division">
-                          <h4>Load</h4>
-                          <p style="text-align: center; margin-top:1.5rem;"><i class="fa-solid fa-person fa-3x person-A2"></i><i class="fa-solid fa-person fa-3x person-B2"></i><i class="fa-solid fa-person fa-3x person-C2"></i>
-                            <br>
-                            <br>
-                            </p>
-                        </div>
-                        <div class="col col-3">
-                          <h4>Time</h4>
-                          <p style="text-align: center;" class="division31">
-                            <br>
-                            <br>
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-    
-                <a class="list-group-item list-group-item-info list-group-item-action" data-bs-toggle="collapse" href="#collapseExample2" role="button" aria-expanded="false" aria-controls="collapseExample2">Back Left</a>
-                
-                <div class="collapse" id="collapseExample2">
-                    <div class="card card-body" id="q2">
-                      <div class="row">
-                        <div class="col col-3 division">
-                          <h4>Direction</h4>
-                          <p class="division12">
-                              <br>
-                              <br>
-                          </p>
-                      </div>
-                      
-                        <div class="col col-3 division">
-                          <h4>Floor</h4>
-                          <p class="division22">
-                            <br>
-                            <br>
-                            </p>
-                        </div>
-                        <div class="col col-3 division">
-                          <h4>Load</h4>
-                          <p style="text-align: center; margin-top:1.5rem;"><i class="fa-solid fa-person fa-3x person-A3"></i><i class="fa-solid fa-person fa-3x person-B3"></i><i class="fa-solid fa-person fa-3x person-C3"></i>
-                            <br>
-                            <br>
-                            </p>
-                        </div>
-                        <div class="col col-3">
-                          <h4>Time</h4>
-                          <p style="text-align: center;" class="division32">
-                            <br>
-                            <br>
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-    
-                <a class="list-group-item list-group-item-info list-group-item-action" data-bs-toggle="collapse" href="#collapseExample3" role="button" aria-expanded="false" aria-controls="collapseExample3" style="border-radius: 0px 0px 5px 5px;">Back Right</a>
-                
-                <div class="collapse" id="collapseExample3">
-                    <div class="card card-body" id="q3" style="pointer-events: none;">
-                      <div class="row">
-                        <div class="col col-3 division">
-                          <h4>Direction</h4>
-                          <p class="division13">
-                              <br>
-                              <br>
-                          </p>
-                      </div>
-                      
-                        <div class="col col-3 division">
-                          <h4>Floor</h4>
-                          <p class="division23">
-                            <br>
-                            <br>
-                            </p>
-                        </div>
-                        <div class="col col-3 division">
-                          <h4>Load</h4>
-                          <p style="text-align: center; margin-top:1.5rem;"><i class="fa-solid fa-person fa-3x person-A4"></i><i class="fa-solid fa-person fa-3x person-B4"></i><i class="fa-solid fa-person fa-3x person-C4"></i>
-                            <br>
-                            <br>
-                            </p>
-                        </div>
-                        <div class="col col-3">
-                          <h4>Time</h4>
-                          <p style="text-align: center;" class="division33">
-                            <br>
-                            <br>
-                          </p>
-                        </div>
-                      </div>
-                    </div>
                 </div>
-              </ul>
-    
-              <!-- Button -->
-              <button class="btn btn-lg btn-warning" id="butt">Not On Time</button>
-              <a type="button" class="btn btn-lg btn-primary" id="butt1" href="../HomePage/Home.html">Go Back</a>
-
-
-              <!-- Popup -->
-              <div class="container">
-                <div class="Time-popup">
-                  <i class="fa-solid fa-clock fa-8x"></i>
-                  <br>
-                  <h2>Was the lift?</h2>
-                  <button type="button" class="btn btn-lg Time-button-less" style="position: relative;
-                  right:20px; background-color: #D3D3D3;">Early</button>
-                  <button type="button" class="btn btn-lg Time-button-more" style="position: relative;
-                  left:27px; background-color: #4682B4;">Late</button>
+                <a class="list-group-item list-group-item-info list-group-item-action" data-bs-toggle="collapse" href="#lift1" role="button" aria-expanded="false" aria-controls="lift1">Front B</a>
+                <div class="collapse" id="lift1">
+                  <div class="card card-body panel">
+                    <div class="row">
+                      <div class="col-6 col-md-3 division">
+                        <h4>Direction</h4>
+                        <svg class="arrow arrow1" viewBox="0 0 24 24" role="img"><path d="M12 21V4M5 11l7-7 7 7"/></svg>
+                      </div>
+                      <div class="col-6 col-md-3 division">
+                        <h4>Floor</h4>
+                        <p class="number division21"></p>
+                      </div>
+                      <div class="col-6 col-md-3 division">
+                        <h4>Load</h4>
+                        <p class="people"><i class="fa-solid fa-person fa-2x person-A2"></i><i class="fa-solid fa-person fa-2x person-B2"></i><i class="fa-solid fa-person fa-2x person-C2"></i></p>
+                        <p class="small-note load1"></p>
+                      </div>
+                      <div class="col-6 col-md-3 division">
+                        <h4>Arrives in</h4>
+                        <p class="number division31"></p>
+                        <p class="small-note late overdue1"></p>
+                      </div>
+                    </div>
+                    <div class="learning">
+                      <p class="status1"></p>
+                      <table class="trips1">
+                        <thead><tr><th scope="col">Predicted</th><th scope="col">Actual</th><th scope="col">Error</th></tr></thead>
+                        <tbody></tbody>
+                      </table>
+                    </div>
+                  </div>
                 </div>
-              </div>
-    
+                <a class="list-group-item list-group-item-info list-group-item-action" data-bs-toggle="collapse" href="#lift2" role="button" aria-expanded="false" aria-controls="lift2">Back Left</a>
+                <div class="collapse" id="lift2">
+                  <div class="card card-body panel">
+                    <div class="row">
+                      <div class="col-6 col-md-3 division">
+                        <h4>Direction</h4>
+                        <svg class="arrow arrow2" viewBox="0 0 24 24" role="img"><path d="M12 21V4M5 11l7-7 7 7"/></svg>
+                      </div>
+                      <div class="col-6 col-md-3 division">
+                        <h4>Floor</h4>
+                        <p class="number division22"></p>
+                      </div>
+                      <div class="col-6 col-md-3 division">
+                        <h4>Load</h4>
+                        <p class="people"><i class="fa-solid fa-person fa-2x person-A3"></i><i class="fa-solid fa-person fa-2x person-B3"></i><i class="fa-solid fa-person fa-2x person-C3"></i></p>
+                        <p class="small-note load2"></p>
+                      </div>
+                      <div class="col-6 col-md-3 division">
+                        <h4>Arrives in</h4>
+                        <p class="number division32"></p>
+                        <p class="small-note late overdue2"></p>
+                      </div>
+                    </div>
+                    <div class="learning">
+                      <p class="status2"></p>
+                      <table class="trips2">
+                        <thead><tr><th scope="col">Predicted</th><th scope="col">Actual</th><th scope="col">Error</th></tr></thead>
+                        <tbody></tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+                <a class="list-group-item list-group-item-info list-group-item-action" data-bs-toggle="collapse" href="#lift3" role="button" aria-expanded="false" aria-controls="lift3">Back Right</a>
+                <div class="collapse" id="lift3">
+                  <div class="card card-body panel">
+                    <div class="row">
+                      <div class="col-6 col-md-3 division">
+                        <h4>Direction</h4>
+                        <svg class="arrow arrow3" viewBox="0 0 24 24" role="img"><path d="M12 21V4M5 11l7-7 7 7"/></svg>
+                      </div>
+                      <div class="col-6 col-md-3 division">
+                        <h4>Floor</h4>
+                        <p class="number division23"></p>
+                      </div>
+                      <div class="col-6 col-md-3 division">
+                        <h4>Load</h4>
+                        <p class="people"><i class="fa-solid fa-person fa-2x person-A4"></i><i class="fa-solid fa-person fa-2x person-B4"></i><i class="fa-solid fa-person fa-2x person-C4"></i></p>
+                        <p class="small-note load3"></p>
+                      </div>
+                      <div class="col-6 col-md-3 division">
+                        <h4>Arrives in</h4>
+                        <p class="number division33"></p>
+                        <p class="small-note late overdue3"></p>
+                      </div>
+                    </div>
+                    <div class="learning">
+                      <p class="status3"></p>
+                      <table class="trips3">
+                        <thead><tr><th scope="col">Predicted</th><th scope="col">Actual</th><th scope="col">Error</th></tr></thead>
+                        <tbody></tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+            </div>
+
+            <!-- How the correction works -->
+            <div class="explain">
+              <h2>How it corrects itself</h2>
+              <p>Each lift is timed on its way to your floor. If it arrives before the predicted time, the error is negative and its speed estimate goes up. If it arrives after, the error is positive and the estimate goes down. Once the error changes sign, the corrections get smaller.</p>
+              <p>The lifts on this page are simulated. Each one has its own real speed, which the predictor isn’t told.</p>
+              <button type="button" class="btn" id="faster" aria-pressed="false">Run 10 times faster</button>
+              <a class="btn" href="../HomePage/Home.html">Go back</a>
+            </div>
 
               <!-- Footer  -->
                 <section class="footer">

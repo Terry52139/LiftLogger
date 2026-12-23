@@ -1,203 +1,61 @@
-/* Font data */
+/* Navbar and page */
+.website{ margin:20px; border-radius:6px; overflow:hidden; background-color:rgb(43, 156, 222); }
+.navbar{ background-color:rgb(8, 139, 215) !important; margin-bottom:2rem; }
+.navbar-brand{ margin:0 0 0 1rem; }
+.navbar-toggler{ border-color:rgba(255, 255, 255, 0.6); }
+#navbarNav{ justify-content:flex-end; }
+.link-test:hover{ opacity:0.6; }
 
-/* .sedan-regular {
-    font-family: "Sedan", serif;
-    font-weight: 400;
-    font-style: normal;
-  }
-  
-/* .lora-<uniquifier> {
-  font-family: "Lora", serif;
-  font-optical-sizing: auto;
-  font-weight: <weight>;
-} */
-
-/* Navbar + Website */
-
-.fa-solid{
-    margin:0 0.2rem;
-  }
-  
-  .link-test:hover{
-    opacity:0.3;
-  }
-
-  .navbar-brand{
-    margin-left:3rem;
-    padding-right:52.5rem;
-  }
-  
-  .navbar{
-    background-color: rgb(8, 139, 215);
-    margin-bottom: 2%;
-  }
-  
-  .nav-link{
-    margin-right:2.5rem;
-  }
-  
-  .website{
-    position: absolute;
-    top:0;
-    z-index:-3;
-    background-color: rgb(43, 156, 222);
-    overflow-y: auto;
-    border: 30px white solid;
-    margin: 20px;
-    overflow-x: hidden;
-  }
-
-
-/* Dropdown */
-
-body
-{
-    padding-top: 1%;
+/* Floor input */
+#test{ color:white; text-align:center; font-family:"Sedan", serif; }
+#floor-form{
+    display:flex; justify-content:center; align-items:center; gap:0.75rem;
+    margin:0.5rem 1rem 1.75rem; color:white; font-family:"Sedan", serif; font-size:21px;
+}
+#floor-input{
+    width:5rem; padding:0.3rem 0.5rem; border:0; border-radius:8px;
+    font-size:1.6rem; text-align:center; color:#0a445e;
 }
 
-h1
-{
-    text-align: center;
+/* Lifts */
+.list-group{ width:min(50rem, 100% - 2rem); margin:0 auto; border-radius:14px; overflow:hidden; }
+.list-group-item{ font-size:21px; font-family:"Sedan", serif; }
+.panel{ border-radius:0; color:#0a445e; }
+.division{ text-align:center; padding-top:0.5rem; padding-bottom:0.5rem; }
+.division + .division{ border-left:2px solid rgba(43, 156, 222, 0.3); }
+h4{ font-family:"Sedan", serif; font-weight:400; margin-bottom:0.75rem; }
+.number{ font-family:"Lora", serif; font-size:2.8rem; line-height:1.1; margin:0; }
+.arrow{
+    width:3rem; height:3rem; fill:none; stroke:currentColor; stroke-width:3;
+    stroke-linecap:round; stroke-linejoin:round; transition:transform 0.5s;
 }
+.arrow.down{ transform:rotate(180deg); }
+.people{ margin:0; min-height:2.2rem; }
+.people > *{ margin:0 0.2rem; color:#d7d4d5; }
+.people > .lift-Empty{ color:#30AC40; }
+.people > .lift-Full{ color:#EF8510; }
+.people > .lift-Overweight{ color:#DA1212; }
+.small-note{ margin:0.35rem 0 0; min-height:1.5rem; font-size:1rem; }
 
-h4{
-    text-align: center;
-    padding-bottom: 2rem;
-    font-family: "Sedan", serif;
-    font-weight: 400;
+/* What the predictor has learned */
+.learning{ margin-top:1rem; padding-top:1rem; border-top:2px solid rgba(43, 156, 222, 0.3); min-height:15.5rem; }
+.learning p{ margin:0 0 0.6rem; font-size:1.1rem; }
+.learning table{ width:100%; max-width:26rem; font-size:1rem; font-variant-numeric:tabular-nums; }
+.learning th{ font-weight:400; color:#4d7183; }
+.learning td, .learning th{ padding:0.2rem 1rem 0.2rem 0; }
+.early{ color:#1c6fa8; }
+.late{ color:#b45309; }
+.on-time{ color:#1f7d2e; }
+
+/* Explanation and buttons */
+.explain{
+    width:min(50rem, 100% - 2rem); margin:2rem auto 2.5rem; padding:1.5rem;
+    border-radius:14px; background-color:white; color:#0a445e;
 }
-
-.division {
-    text-align: center;
-    position: relative;
-}
-
-.division::after {
-    margin-top: 10%;
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    right: -0.3rem; /* Adjust this value to shift the border */
-    width: 2px;
-    background-color: rgba(43, 156, 222, 0.3); /* Set the border color */
-    height: var(--line-height, 85%); /* Set the height of the line */
-}
-
-.division20,.division21,.division22,.division23,.division30,.division31,.division32,.division33{
-    font-size: 3rem;
-    font-family: "Lora", serif;
-    font-optical-sizing: auto;
-    font-weight: 400;
-}
-
-.fa-person{
-    color: #d7d4d5;
-}
-
-.list-group-item
-{
-    font-size: 21px;
-    font-family: "Sedan", serif;
-    font-weight: 400;
-}
-
-.list-group{
-    width:50rem;
-    margin-left:17%;
-    border-radius: 20px;
-}
-
-.lift-Empty{
-    color:#30AC40;
-}
-
-.lift-Full{
-    color:#EF8510
-}
-
-.lift-Overweight{
-    color:#DA1212;
-}
-
-#butt
-{
-    margin:3% 43.1%;
-    position:relative;
-    left:2.4%;
-    color:white;
-    background-color: #efb402;
-    border: 1px solid #efb402;
-}
-
-#butt:hover{
-  background-color: #d19d00;
-  border: 1px solid #d19d00;
-}
-
-#butt1{
-  margin:2% 43.1%;
-  position:relative;
-  left:4.3%;
-}
-
-#q,#q1,#q2,#q3
-{
-    color:#0a445e;
-    font-size: 21px;
-}
-
-#test
-{
-    color:white;
-    font-family: "Sedan", serif;
-    font-weight: 400;
-}
-
-/* Popup */
-.fa-clock{
-  margin: 1rem;
-}
-
-.Time-button-less
-{
-  background-color: #D3D3D3;
-}
-
-.Time-button-more{
-  background-color: #4682B4;
-}
-
-.Time-popup
-  {
-    position:absolute;
-    top:0;
-    left:50%;
-    transform:translate(-50%, -50%) scale(0.1);
-    visibility: hidden;
-    width:400px;
-    background: #fff;
-    border-radius: 6px;
-    text-align: center;
-    padding: 0 30px 30px;
-    color: #333;
-    box-shadow: 10px 10px 3px rgba(0,0,0,0.5);
-    transition: transform 0.6s, top 0.6s;
-  }
-  
-  .close-popup{
-    visibility: hidden;
-    top:0;
-    transform:translate(-50%, -50%) scale(0.1);
-    z-index:100;
-  }
-  
-  .open-popup{
-    visibility: visible;
-    top:50%;
-    transform:translate(-45%,-70%) scale(1);
-  }
-
+.explain h2{ font-family:"Sedan", serif; font-size:1.7rem; }
+.explain p{ font-size:1.1rem; }
+.explain .btn{ margin:0.25rem 0.4rem 0 0; padding:0.5rem 1rem; color:white; background-color:#0b6aa6; }
+.explain .btn:hover{ background-color:#084f7d; }
 
 /* Footer */
 .footer{
@@ -206,3 +64,11 @@ h4{
     padding:30px 10px;
     text-align: center;
   }
+
+@media (max-width:767px){
+    .website{ margin:8px; }
+    .division:nth-child(3){ border-left:0; }
+}
+@media (prefers-reduced-motion:reduce){
+    .arrow{ transition:none; }
+}
