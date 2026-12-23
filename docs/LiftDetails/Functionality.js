@@ -11,9 +11,10 @@ const START_SPEED = 6.08;      // average speed, feet per second
 const SPEED_SPREAD = 4.988;    // standard deviation of the speeds
 const FLOOR_HEIGHT = 15.6;     // average feet per floor
 
-const FIRST_STEP = SPEED_SPREAD / 4; // size of the first correction
-const TOLERANCE = 1;           // seconds of error that still count as on time
-const MIN_SPEED = 1;           // keeps the estimate above zero
+const TOLERANCE = 2;           // seconds of error that still count as on time
+const DEADLOCK_LENGTH = 4;     // this many alternating errors in a row is a deadlock
+const MIN_SPEED = 1;           // limits for the estimate, feet per second
+const MAX_SPEED = 20;
 
 const MAX_FLOOR = 11;
 const CAPACITY = 18;
@@ -47,11 +48,19 @@ function correct(lift, predicted, actual) {
     const error = actual - predicted;
     if (Math.abs(error) <= TOLERANCE) return error;
 
-    const change = error < 0 ? 1 : -1;
-    // The estimate has just passed the right value, so make smaller corrections from here.
-    if (lift.lastChange && change !== lift.lastChange) lift.step /= 2;
-    lift.speed = Math.max(MIN_SPEED, lift.speed + change * lift.step);
-    lift.lastChange = change;
+    // The correction is proportional to the error and scaled by sigma, so it is never larger than sigma.
+    // A positive error lowers the speed estimate, a negative error raises it.
+    const share = Math.min(1, error / predicted);
+    lift.speed = Math.min(MAX_SPEED, Math.max(MIN_SPEED, lift.speed - lift.sigma * share));
+
+    // Remember the signs. If they keep alternating, the corrections are overshooting back and forth
+    // (a deadlock), so halve sigma and start the memory again.
+    lift.signs.push(Math.sign(error));
+    const recent = lift.signs.slice(-DEADLOCK_LENGTH);
+    if (recent.length === DEADLOCK_LENGTH && recent.every((sign, i) => i === 0 || sign !== recent[i - 1])) {
+        lift.sigma /= 2;
+        lift.signs = [];
+    }
     return error;
 }
 
@@ -68,8 +77,8 @@ const lifts = [0, 1, 2, 3].map(() => {
         sinceLastFloor: 0,
         // What the predictor knows
         speed: START_SPEED,
-        step: FIRST_STEP,
-        lastChange: 0,
+        sigma: SPEED_SPREAD,
+        signs: [],
         predicted: 0,
         elapsed: 0,
         trips: []

@@ -190,7 +190,7 @@
             <!-- How the correction works -->
             <div class="explain">
               <h2>How it corrects itself</h2>
-              <p>Each lift is timed on its way to your floor. If it arrives before the predicted time, the error is negative and its speed estimate goes up. If it arrives after, the error is positive and the estimate goes down. Once the error changes sign, the corrections get smaller.</p>
+              <p>Each lift is timed on its way to your floor. If it arrives before the predicted time, the error is negative and its speed estimate goes up. If it arrives after, the error is positive and the estimate goes down. Bigger errors get bigger corrections. If the errors keep switching between early and late, the corrections are halved so the estimate can settle.</p>
               <p>The lifts on this page are simulated. Each one has its own real speed, which the predictor isn’t told.</p>
               <button type="button" class="btn" id="faster" aria-pressed="false">Run 10 times faster</button>
               <a class="btn" href="../HomePage/Home.html">Go back</a>
