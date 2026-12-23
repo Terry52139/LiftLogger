@@ -82,10 +82,11 @@ The predictor corrects its own speed estimate. No user input is needed beyond th
 4. The sign of the error gives the direction of the correction:
    * **Negative** (the lift was faster than predicted): raise the speed estimate
    * **Positive** (the lift was slower than predicted): lower the speed estimate
-   * **Within 1 second**: on time, no change
-5. Each time the error changes sign, the size of the correction is halved, so the estimate settles.
+   * **Within 2 seconds**: on time, no change
+5. The correction is proportional to the error and scaled by the standard deviation of the speeds (σ): `speed = speed − σ × error ÷ predicted`, never more than σ at once.
+6. The signs of recent errors are remembered. If they keep alternating, the corrections are overshooting back and forth (a deadlock), so σ is halved and the memory is reset.
 
-The first estimate is the average speed in the dataset (6.08 ft/s). Each lift keeps its own estimate.
+The first estimate is the average speed in the dataset (6.08 ft/s), and σ starts at its standard deviation (4.988 ft/s). Each lift keeps its own estimate.
 In the prototype, every simulated lift has its own real speed, which the predictor is never told. The page shows the predicted time, actual time and error for recent arrivals.
 
 ## 📊 Data Preprocessing & Analysis
@@ -124,13 +125,9 @@ Elevator datasets were processed using:
 * JavaScript
 * jQuery
 
-(Has since been updated to a React.js Frontend)
-
 **Backend / Simulation**
 
 * JavaScript probabilistic simulation
-
-(Has since been updated to include a MongoDB database)
 
 **Data & ML**
 
